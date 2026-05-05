@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.json">
+    <title>TaskerX - Productivity Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar box tilt-widget">
+            <div class="sidebar-brand">
+                <i class="fas fa-bolt"></i>
+                <h2>TaskerX</h2>
+            </div>
+            <ul class="nav-links">
+                <li><button class="nav-btn active" onclick="switchView('dashboard', this)"><i class="fas fa-home"></i> Dashboard</button></li>
+                <li><button class="nav-btn" onclick="switchView('expenses', this)"><i class="fas fa-wallet"></i> Expenses</button></li>
+                <li><button class="nav-btn" onclick="switchView('analytics', this)"><i class="fas fa-chart-line"></i> Analytics</button></li>
+                <li><button class="nav-btn" onclick="switchView('notes', this)"><i class="fas fa-sticky-note"></i> Notes Board</button></li>
+            </ul>
+            <div class="sidebar-bottom">
+                <button class="nav-btn" onclick="toggleThemeMode()"><i class="fas fa-moon" id="themeIcon"></i> <span id="themeLabel">Dark Mode</span></button>
+                <button class="nav-btn" onclick="openSettings()"><i class="fas fa-cog"></i> Settings</button>
+                <button class="nav-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div class="header box tilt-widget">
+                <div class="user-info">
+                    <h1 id="welcomeMsg">Welcome 👋</h1>
+                    <div class="xp-bar-container" id="xpContainer">
+                        <span class="level-badge" id="levelBadge">Lvl 1</span>
+                        <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpBarFill"></div></div>
+                        <span class="xp-text" id="xpText">0 XP</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <div class="live-clock" id="liveClock">--:--:--</div>
+                    <!-- Water Tracker Mini -->
+                    <div class="water-mini" title="Water Intake">
+                        <i class="fas fa-tint" style="color:#38bdf8"></i>
+                        <span id="waterMiniCount">0</span>/8
+                        <button onclick="addWater()" class="water-add-btn">+</button>
+                    </div>
+                    <button class="focus-btn btn-3d" id="focusBtn" onclick="toggleFocusMode()" title="Focus Mode"><i class="fas fa-crosshairs"></i></button>
+                </div>
+            </div>
+
+            <!-- View: Dashboard -->
+            <div id="view-dashboard" class="view active">
+                <!-- Daily Goal Banner -->
+                <div class="widget goal-widget tilt-widget" id="goalWidget">
+                    <div class="goal-header">
+                        <h2><i class="fas fa-bullseye"></i> Today's Goal</h2>
+                        <button class="icon-btn" onclick="editGoal()" title="Edit Goal"><i class="fas fa-edit"></i></button>
+                    </div>
+                    <div id="goalDisplay">
+                        <p id="goalText" class="goal-text">No goal set. Click ✏️ to set one!</p>
+                        <div class="goal-progress-row" id="goalProgressRow" style="display:none;">
+                            <div class="goal-bar-bg"><div class="goal-bar-fill" id="goalBarFill"></div></div>
+                            <span id="goalPct">0%</span>
+                        </div>
+                    </div>
+                    <div id="goalEditForm" style="display:none;">
+                        <div style="display:flex;gap:10px;margin-top:10px;">
+                            <input type="text" id="goalInput" placeholder="e.g. Complete 5 tasks today" style="flex:1;padding:10px;border-radius:8px;border:1px solid var(--glass-border);background:rgba(0,0,0,0.2);color:white;outline:none;">
+                            <button onclick="saveGoal()" class="btn-3d primary-btn-3d" style="padding:10px 18px;border:none;border-radius:8px;background:var(--primary-color);color:white;cursor:pointer;">Save</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <!-- Left Column -->
+                    <div class="left-column">
+                        <div class="widget todo-app tilt-widget">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;flex-wrap:wrap;gap:10px;">
+                                <h2 style="margin-bottom:0;"><i class="fas fa-tasks"></i> My Tasks</h2>
+                                <div class="task-search-wrap">
+                                    <i class="fas fa-search task-search-icon"></i>
+                                    <input type="text" id="taskSearch" placeholder="Search tasks..." oninput="searchTasks(this.value)" class="task-search-input">
+                                </div>
+                            </div>
+                            <div class="progress-container" id="progressContainer" style="display:none;">
+                                <div class="progress-text"><span>Daily Progress</span><span id="progressText">0%</span></div>
+                                <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBarFill"></div></div>
+                            </div>
+                            <form onsubmit="addTodo(event)">
+                                <div class="todo-header">
+                                    <input type="text" id="todoInput" placeholder="What needs to be done?">
+                                    <input type="datetime-local" id="todoDueDate" title="Due Date">
+                                    <select id="todoPriority" title="Priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select>
+                                    <button type="submit" class="btn-3d primary-btn-3d">Add</button>
+                                </div>
+                            </form>
+                            <div class="todo-filters" id="todoFilters" style="display:none;">
+                                <button class="filter-btn active" onclick="filterTodos('all')">All</button>
+                                <button class="filter-btn" onclick="filterTodos('high')">High</button>
+                                <button class="filter-btn" onclick="filterTodos('medium')">Medium</button>
+                                <button class="filter-btn" onclick="filterTodos('low')">Low</button>
+                            </div>
+                            <div class="empty-state" id="emptyState"><i class="fas fa-clipboard-list"></i><p>No tasks yet. Add one above!</p></div>
+                            <ul class="todo-list" id="todoList"></ul>
+                        </div>
+
+                        <!-- Habit Tracker -->
+                        <div class="widget habit-tracker tilt-widget">
+                            <h2><i class="fas fa-calendar-check"></i> Habit Tracker</h2>
+                            <form onsubmit="addHabit(event)">
+                                <div class="habit-input-row">
+                                    <input type="text" id="habitInput" placeholder="New habit (e.g., Exercise)">
+                                    <button type="submit" class="btn-3d primary-btn-3d">Add</button>
+                                </div>
+                            </form>
+                            <div class="day-labels"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+                            <div class="habit-grid" id="habitGrid"></div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column -->
+                    <div class="right-column">
+                        <div class="widget pomodoro tilt-widget">
+                            <h2><i class="fas fa-clock"></i> Focus Timer</h2>
+                            <div class="timer-display" id="timerDisplay">25:00</div>
+                            <div class="timer-controls">
+                                <button onclick="startTimer()" id="startBtn" class="timer-btn primary btn-3d success-btn-3d"><i class="fas fa-play"></i> Start</button>
+                                <button onclick="pauseTimer()" id="pauseBtn" class="timer-btn warning btn-3d warning-btn-3d" style="display:none;"><i class="fas fa-pause"></i> Pause</button>
+                                <button onclick="resetTimer()" id="resetBtn" class="timer-btn secondary btn-3d secondary-btn-3d"><i class="fas fa-redo"></i> Reset</button>
+                                <button onclick="toggleBreak()" id="breakBtn" class="timer-btn break-btn btn-3d break-btn-3d"><i class="fas fa-coffee"></i> Break</button>
+                            </div>
+                            <div class="sound-controls" id="soundControls">
+                                <div class="sound-btns">
+                                    <button class="sound-btn" onclick="playSound('rain')">🌧️ Rain</button>
+                                    <button class="sound-btn" onclick="playSound('cafe')">☕ Café</button>
+                                    <button class="sound-btn" onclick="playSound('nature')">🌿 Nature</button>
+                                    <button class="sound-btn active" onclick="playSound('none')">🔇 Off</button>
+                                </div>
+                                <input type="range" class="volume-slider" min="0" max="100" value="50" oninput="setVolume(this.value)">
+                            </div>
+                        </div>
+
+                        <!-- Countdown Timer Widget -->
+                        <div class="widget countdown-widget tilt-widget">
+                            <h2><i class="fas fa-hourglass-half"></i> Countdown</h2>
+                            <div id="countdownDisplay" class="countdown-display">--:--:--</div>
+                            <form onsubmit="startCountdown(event)" class="countdown-form">
+                                <input type="text" id="countdownLabel" placeholder="Event name (e.g. Exam)">
+                                <input type="datetime-local" id="countdownTarget">
+                                <button type="submit" class="btn-3d primary-btn-3d" style="width:100%;margin-top:8px;">Set Countdown</button>
+                            </form>
+                        </div>
+
+                        <!-- Water Tracker -->
+                        <div class="widget water-widget tilt-widget">
+                            <h2><i class="fas fa-tint" style="color:#38bdf8"></i> Water Intake</h2>
+                            <p class="water-goal-text">Goal: 8 glasses per day</p>
+                            <div class="water-glasses" id="waterGlasses"></div>
+                            <div class="water-actions">
+                                <button onclick="addWater()" class="btn-3d primary-btn-3d water-btn"><i class="fas fa-plus"></i> Add Glass</button>
+                                <button onclick="resetWater()" class="btn-3d secondary-btn-3d water-btn"><i class="fas fa-undo"></i> Reset</button>
+                            </div>
+                        </div>
+
+                        <div class="widget daily-quote tilt-widget">
+                            <h2><i class="fas fa-quote-left"></i> Inspiration</h2>
+                            <p id="quoteText" class="quote-text">"Loading..."</p>
+                            <p id="quoteAuthor" class="quote-author"></p>
+                            <button onclick="initQuote()" class="btn-3d secondary-btn-3d" style="margin-top:12px;padding:8px 16px;border:none;border-radius:8px;cursor:pointer;font-size:13px;"><i class="fas fa-sync-alt"></i> New Quote</button>
+                        </div>
+
+                        <div class="widget quick-notes tilt-widget">
+                            <h2><i class="fas fa-sticky-note"></i> Quick Notes</h2>
+                            <textarea id="notesArea" placeholder="Jot down your thoughts here... It auto-saves!"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View: Expenses -->
+            <div id="view-expenses" class="view" style="display:none;">
+                <div class="widget tilt-widget">
+                    <h2><i class="fas fa-wallet"></i> Expense Tracker</h2>
+                    <div class="expense-summary">
+                        <div class="total-expense">
+                            <h3>Total Spent</h3>
+                            <div class="amount" id="totalExpenseAmount">$0.00</div>
+                        </div>
+                        <div class="expense-chart" id="expenseChart"></div>
+                    </div>
+                    <form onsubmit="addExpense(event)" class="expense-form">
+                        <div class="expense-inputs">
+                            <input type="number" id="expAmount" placeholder="Amount ($)" step="0.01" required>
+                            <input type="text" id="expDesc" placeholder="Description" required>
+                            <select id="expCategory" required>
+                                <option value="Food">Food 🍔</option>
+                                <option value="Transport">Transport 🚗</option>
+                                <option value="Entertainment">Entertainment 🎬</option>
+                                <option value="Bills">Bills 📄</option>
+                                <option value="Other">Other 📦</option>
+                            </select>
+                            <button type="submit" class="btn-3d primary-btn-3d">Add Expense</button>
+                        </div>
+                    </form>
+                    <div class="expense-list-container">
+                        <h3>Recent Transactions</h3>
+                        <ul class="expense-list" id="expenseList"></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View: Analytics -->
+            <div id="view-analytics" class="view" style="display:none;">
+                <div class="widget tilt-widget">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+                        <h2 style="margin-bottom:0;"><i class="fas fa-chart-line"></i> Productivity Analytics</h2>
+                        <button onclick="shareProgress()" class="btn-3d primary-btn-3d" style="padding:10px 18px;border:none;border-radius:10px;background:var(--primary-color);color:white;cursor:pointer;font-size:13px;"><i class="fas fa-share-alt"></i> Share Progress</button>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-box box">
+                            <i class="fas fa-check-circle"></i>
+                            <div class="stat-value" id="statTasks">0</div>
+                            <div class="stat-label">Tasks Completed</div>
+                        </div>
+                        <div class="stat-box box">
+                            <i class="fas fa-clock"></i>
+                            <div class="stat-value" id="statPomo">0</div>
+                            <div class="stat-label">Pomodoros Done</div>
+                        </div>
+                        <div class="stat-box box">
+                            <i class="fas fa-fire"></i>
+                            <div class="stat-value" id="statStreak">0</div>
+                            <div class="stat-label">Max Habit Streak</div>
+                        </div>
+                        <div class="stat-box box">
+                            <i class="fas fa-tint" style="color:#38bdf8"></i>
+                            <div class="stat-value" id="statWater">0</div>
+                            <div class="stat-label">Glasses Today</div>
+                        </div>
+                        <div class="stat-box box">
+                            <i class="fas fa-dollar-sign"></i>
+                            <div class="stat-value" id="statExpense">$0</div>
+                            <div class="stat-label">Total Spent</div>
+                        </div>
+                        <div class="stat-box box">
+                            <i class="fas fa-star"></i>
+                            <div class="stat-value" id="statXP">0</div>
+                            <div class="stat-label">Total XP Earned</div>
+                        </div>
+                    </div>
+                    <div class="heatmap-container">
+                        <h3>28-Day Activity Heatmap</h3>
+                        <p class="text-muted" style="font-size: 12px; margin-bottom: 15px;">Based on tasks and habits completed.</p>
+                        <div class="heatmap-grid" id="heatmapGrid"></div>
+                        <div class="heatmap-legend">
+                            <span>Less</span>
+                            <div class="heatmap-cell lvl-0"></div>
+                            <div class="heatmap-cell lvl-1"></div>
+                            <div class="heatmap-cell lvl-2"></div>
+                            <div class="heatmap-cell lvl-3"></div>
+                            <div class="heatmap-cell lvl-4"></div>
+                            <span>More</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View: Notes Board -->
+            <div id="view-notes" class="view" style="display:none;">
+                <div class="widget tilt-widget">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+                        <h2 style="margin-bottom:0;"><i class="fas fa-sticky-note"></i> Sticky Notes Board</h2>
+                        <button onclick="addStickyNote()" class="btn-3d primary-btn-3d" style="padding:10px 18px;border:none;border-radius:10px;background:var(--primary-color);color:white;cursor:pointer;"><i class="fas fa-plus"></i> New Note</button>
+                    </div>
+                    <div class="sticky-board" id="stickyBoard"></div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settingsModal" style="display:none;">
+        <div class="modal-content box tilt-widget">
+            <div class="modal-header">
+                <h2><i class="fas fa-sliders-h"></i> Settings</h2>
+                <button class="close-btn" onclick="closeSettings()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="settings-section">
+                <h3>Profile Settings</h3>
+                <div class="input-group"><i class="fas fa-id-card left-icon"></i><input type="text" id="editDisplayName" placeholder="Display Name"></div>
+                <div class="input-group"><i class="fas fa-user left-icon"></i><input type="text" id="editUsername" placeholder="Login Username"></div>
+                <button onclick="saveProfile()" class="primary-btn btn-3d primary-btn-3d">Save Profile</button>
+            </div>
+            <div class="settings-section mt-4">
+                <h3>Change Password</h3>
+                <div class="input-group"><i class="fas fa-lock left-icon"></i><input type="password" id="currentPassInput" placeholder="Current Password"></div>
+                <div class="input-group"><i class="fas fa-lock left-icon"></i><input type="password" id="newPassInput" placeholder="New Password"></div>
+                <button onclick="changePassword()" class="primary-btn btn-3d primary-btn-3d">Update Password</button>
+            </div>
+            <div class="settings-section mt-4">
+                <h3>Color Theme</h3>
+                <div class="theme-picker">
+                    <button class="theme-swatch btn-3d" style="background:#4f46e5" onclick="setTheme('#4f46e5','#4338ca')" title="Indigo"></button>
+                    <button class="theme-swatch btn-3d" style="background:#10b981" onclick="setTheme('#10b981','#059669')" title="Emerald"></button>
+                    <button class="theme-swatch btn-3d" style="background:#e11d48" onclick="setTheme('#e11d48','#be123c')" title="Rose"></button>
+                    <button class="theme-swatch btn-3d" style="background:#f59e0b" onclick="setTheme('#f59e0b','#d97706')" title="Amber"></button>
+                    <button class="theme-swatch btn-3d" style="background:#8b5cf6" onclick="setTheme('#8b5cf6','#7c3aed')" title="Violet"></button>
+                </div>
+            </div>
+            <div class="settings-section mt-4">
+                <h3>Data Management</h3>
+                <div class="data-btns">
+                    <button class="data-btn btn-3d" onclick="exportData()"><i class="fas fa-download"></i> Export</button>
+                    <label class="data-btn btn-3d" style="cursor:pointer;"><i class="fas fa-upload"></i> Import<input type="file" accept=".json" onchange="importData(event)" style="display:none;"></label>
+                    <button class="data-btn danger btn-3d" onclick="clearAllData()"><i class="fas fa-trash"></i> Clear All</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Progress Modal -->
+    <div class="modal-overlay" id="shareModal" style="display:none;">
+        <div class="modal-content box" style="max-width:420px;text-align:center;">
+            <div class="modal-header">
+                <h2><i class="fas fa-share-alt"></i> My Progress</h2>
+                <button class="close-btn" onclick="document.getElementById('shareModal').style.display='none'"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="shareCard" class="share-card">
+                <div class="share-brand">⚡ TaskerX</div>
+                <div class="share-stats" id="shareStats"></div>
+                <div class="share-footer">Keep pushing! 🚀</div>
+            </div>
+            <button onclick="copyShareCard()" class="btn-3d primary-btn-3d" style="width:100%;margin-top:15px;padding:12px;border:none;border-radius:10px;background:var(--primary-color);color:white;cursor:pointer;"><i class="fas fa-copy"></i> Copy to Clipboard</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
